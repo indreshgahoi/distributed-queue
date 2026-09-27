@@ -9,14 +9,13 @@ COPY queue-gateway/pom.xml queue-gateway/pom.xml
 COPY queue-benchmarks/pom.xml queue-benchmarks/pom.xml
 COPY queue-core/src queue-core/src
 COPY metadata-service/src metadata-service/src
-RUN mvn -pl metadata-service -am -DskipTests package
+RUN mvn -pl metadata-service -am -DskipTests package && \
+    cp metadata-service/target/metadata-service-*.jar /tmp/metadata-service.jar
 
 FROM eclipse-temurin:21-jre
 
 WORKDIR /app
-COPY --from=build \
-    /workspace/metadata-service/target/metadata-service-0.25.0-SNAPSHOT.jar \
-    metadata-service.jar
+COPY --from=build /tmp/metadata-service.jar metadata-service.jar
 
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/metadata-service.jar"]

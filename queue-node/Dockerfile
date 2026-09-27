@@ -9,13 +9,12 @@ COPY queue-gateway/pom.xml queue-gateway/pom.xml
 COPY queue-benchmarks/pom.xml queue-benchmarks/pom.xml
 COPY queue-core/src queue-core/src
 COPY queue-node/src queue-node/src
-RUN mvn -pl queue-node -am -DskipTests package
+RUN mvn -pl queue-node -am -DskipTests package && \
+    cp queue-node/target/queue-node-*-exec.jar /tmp/queue-node.jar
 
 FROM eclipse-temurin:21-jre
 
 WORKDIR /app
-COPY --from=build \
-    /workspace/queue-node/target/queue-node-0.25.0-SNAPSHOT-exec.jar \
-    queue-node.jar
+COPY --from=build /tmp/queue-node.jar queue-node.jar
 
 ENTRYPOINT ["java", "-jar", "/app/queue-node.jar"]

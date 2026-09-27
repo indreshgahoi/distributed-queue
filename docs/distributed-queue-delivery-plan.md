@@ -76,7 +76,7 @@ Evidence: [ADR 0033](adr/0033-accept-etcd-raft-core.md), the
 
 ### G2.1 — Durable single-group etcd/raft host
 
-Status: next implementation slice.
+Status: design proposed for review; implementation has not started.
 
 Limitation solved: accepting a consensus algorithm does not provide a durable
 queue replica. The host must correctly join disk, network, apply, and client
@@ -94,6 +94,9 @@ completion around `RawNode`.
 Exit evidence: one three-replica queue partition uses the supported core and
 project-owned durable host; acknowledged commands survive one replica failure
 and restart under the documented filesystem assumptions.
+
+Design: [G2.1 durable single-group host](design/g2.1-durable-single-group-host.md)
+and [ADR 0034](adr/0034-durable-ready-batch-boundary.md).
 
 ### G2 — One real replicated partition
 

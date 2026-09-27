@@ -258,7 +258,9 @@ it uses the deferred Dragonboat adapter.
 The next implementation slice is a durable single-group etcd/raft host. It
 must persist hard state and entries before sending dependent messages, correlate
 proposals through committed apply, recover torn tails, and fail closed on disk
-errors. Multi-group multiplexing follows only after this boundary is proven.
+errors. Its proposed design is
+[G2.1 durable single-group host](docs/design/g2.1-durable-single-group-host.md).
+Multi-group multiplexing follows only after this boundary is proven.
 
 ## Roadmap
 
@@ -303,6 +305,8 @@ The detailed phases and issue-ready backlog are in the
 | [G1 evidence](docs/benchmarks/g1-dragonboat-v4/README.md) | Reproducible proof and benchmark results |
 | [G1.1 decision](docs/adr/0033-accept-etcd-raft-core.md) | Why etcd/raft is accepted and which host layers the project owns |
 | [G1.1 evidence](docs/benchmarks/g1.1-etcd-raft-core/README.md) | Core conformance and 1,000-instance lower-bound baseline |
+| [G2.1 design](docs/design/g2.1-durable-single-group-host.md) | Simple HLD, LLD, durability flow, failure cases, and test plan |
+| [ADR 0034](docs/adr/0034-durable-ready-batch-boundary.md) | Why Ready batches are persisted and synced before dependent messages |
 | [Experimental G2 decision](docs/adr/0032-experimental-g2-replicated-partition.md) | Queue/Raft integration boundary and non-guarantees |
 | [Experimental G2 runbook](docs/runbooks/g2-experimental-cluster.md) | Run and fail over the three-node replicated partition |
 | [G2 provisioning and replication diagrams](docs/diagrams/g2-provisioning-and-replication.md) | Code flow, Raft replication, and the pending automatic provisioning path |
@@ -311,6 +315,7 @@ The detailed phases and issue-ready backlog are in the
 | [Diagrams](docs/diagrams/README.md) | Runtime and protocol flows |
 | [Engineering guidelines](docs/engineering-guidelines.md) | Code, naming, testing, and logging conventions |
 | [Local runbook](docs/runbooks/local-development.md) | Build, run, test, reset, and troubleshooting |
+| [Machine migration and project handoff](docs/runbooks/project-migration.md) | Move the repository, restore the toolchain, and resume work without losing design context |
 
 ## Design principles
 

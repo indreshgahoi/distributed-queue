@@ -38,6 +38,10 @@ Milestone-specific designs:
   Multi-Raft host.
 - [G1.1 etcd/raft core baseline](../benchmarks/g1.1-etcd-raft-core/README.md) —
   deterministic conformance proof and lower-bound 1,000-core measurements.
+- [G2.1 durable single-group host](../design/g2.1-durable-single-group-host.md) —
+  plain-English HLD, LLD, durability rules, failure cases, tests, and diagrams.
+- [ADR 0034: durable Ready-batch boundary](../adr/0034-durable-ready-batch-boundary.md) —
+  persistence order, sync baseline, owner loop, and deferred WAL reclamation.
 - [ADR 0032: experimental G2 replicated partition](../adr/0032-experimental-g2-replicated-partition.md)
   — real queue/Raft integration without weakening the G1 approval boundary.
 - [G2 experimental cluster runbook](../runbooks/g2-experimental-cluster.md) —
