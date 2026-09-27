@@ -243,6 +243,104 @@ mvn -version
 Do not copy the old machine's Go binary, Snap installation, Maven cache, or
 JDK directory. Install clean tools and let dependency managers restore caches.
 
+### MacBook Pro M5 setup
+
+The target machine uses Apple Silicon. Its native architecture is `arm64`.
+Install ARM-native tools instead of copying Linux binaries or installing Intel
+`x86_64` builds.
+
+Confirm the machine architecture:
+
+```bash
+uname -m
+```
+
+Expected output:
+
+```text
+arm64
+```
+
+Install Apple's command-line developer tools first:
+
+```bash
+xcode-select --install
+```
+
+Install [Homebrew](https://brew.sh/) using its official instructions. Then
+install the general development tools:
+
+```bash
+brew install git gh maven
+brew install --cask temurin@21
+```
+
+Install the exact ARM64 Go 1.27.1 release from
+[go.dev/dl](https://go.dev/dl/), or use a version manager that can select that
+exact version. A normal `brew install go` may install a newer release and does
+not satisfy this repository's exact toolchain check. The official installer is
+named `go1.27.1.darwin-arm64.pkg` and requires macOS 13 or later.
+
+Make Java 21 visible to Maven:
+
+```bash
+export JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+export PATH="$JAVA_HOME/bin:$PATH"
+java -version
+mvn -version
+```
+
+Add the two `export` lines to `~/.zshrc` only after the commands work in the
+current terminal. Both version commands must report Java 21.
+
+Install [Docker Desktop for Mac with Apple silicon](https://docs.docker.com/desktop/setup/install/mac-install/).
+Docker Desktop includes Docker Compose v2. Start Docker Desktop once before
+running repository commands, then verify:
+
+```bash
+docker version
+docker compose version
+docker run --rm alpine:3.22 uname -m
+```
+
+The last command should normally report `aarch64`. Rosetta is not required for
+the repository's source code. Do not enable Intel emulation unless Docker
+reports that a specific third-party image has no ARM64 variant.
+
+For this multi-service project, start Docker Desktop with at least 6 CPU cores,
+8 GiB of memory, and 20 GiB of free disk space when the machine has enough
+resources. These are development recommendations, not runtime guarantees.
+
+Recommended Git settings on macOS:
+
+```bash
+git config --global core.autocrlf input
+git config --global init.defaultBranch main
+```
+
+The default macOS filesystem is usually case-insensitive. Do not create source
+files that differ only by letter case.
+
+### Moving data from Linux to Apple Silicon
+
+Do not copy Linux Docker Desktop internals, Docker image layers, Maven caches,
+Go caches, or installed binaries to the Mac.
+
+Prefer a fresh local environment. If PostgreSQL data matters, use the logical
+`pg_dump` files described later in this guide. A logical dump is safer across
+operating systems and CPU architectures than copying a raw PostgreSQL volume.
+
+Do not treat raw Java queue-node or experimental Dragonboat volume archives as
+a portable Linux-to-Mac backup. This learning repository has no supported
+cross-platform restore contract for those files. Keep the old machine until
+the new environment and any required logical database restore are verified.
+
+Historical benchmark results were captured on their recorded environments.
+Do not compare an M5 result directly with an x86 Linux result and attribute the
+difference only to a code change. Record `darwin/arm64`, the M5 model, Docker
+Desktop mode, CPU allocation, memory allocation, filesystem, and power mode in
+every new benchmark report.
+
 ## 6. Clone and restore source context
 
 Authenticate first if the repository is private or if the new machine will
@@ -466,9 +564,11 @@ Before leaving the old machine:
 On the new machine:
 
 - [ ] repository clone is clean and tracks `origin/main`;
+- [ ] `uname -m` reports `arm64`;
 - [ ] Go reports 1.27.1;
 - [ ] Java and Maven both report Java 21;
-- [ ] Docker and Compose v2 work;
+- [ ] Apple Silicon Docker Desktop and Compose v2 work;
+- [ ] a test container reports `aarch64` without Intel emulation;
 - [ ] root Go tests and vet pass;
 - [ ] etcd/raft proof tests and vet pass;
 - [ ] Dragonboat experimental tests and vet pass, or the reason is recorded;
